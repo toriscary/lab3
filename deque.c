@@ -90,3 +90,91 @@ void clear(deque *d) {
         pop_front(d);
     }
 }
+
+int get(deque *d, int i, int *value) {
+    deque temp;
+    init(&temp);
+
+    if (i < 0) {
+        return 0;
+    }
+
+    while (i > 0 && !empty(d)) {
+        push_back(&temp, pop_front(d));
+        i--;
+    }
+
+    int ok = !empty(d);
+
+    if (ok) {
+        *value = pop_front(d);
+        push_front(d, *value);
+    }
+
+    while (!empty(&temp)) {
+        push_front(d, pop_back(&temp));
+    }
+
+    return ok;
+}
+
+int set(deque *d, int i, int value) {
+    deque temp;
+    init(&temp);
+
+    if (i < 0) {
+        return 0;
+    }
+
+    while (i > 0 && !empty(d)) {
+        push_back(&temp, pop_front(d));
+        i--;
+    }
+
+    int ok = !empty(d);
+
+    if (ok) {
+        pop_front(d);
+        push_front(d, value);
+    }
+
+    while (!empty(&temp)) {
+        push_front(d, pop_back(&temp));
+    }
+
+    return ok;
+}
+
+int count(deque *d) {
+    deque temp;
+    init(&temp);
+
+    int n = 0;
+
+    while (!empty(d)) {
+        push_back(&temp, pop_front(d));
+        n++;
+    }
+
+    while (!empty(&temp)) {
+        push_back(d, pop_front(&temp));
+    }
+
+    return n;
+}
+
+void copy(deque *from, deque *to) {
+    deque temp;
+    init(&temp);
+
+    while (!empty(from)) {
+        int x = pop_front(from);
+
+        push_back(&temp, x);
+        push_back(to, x);
+    }
+
+    while (!empty(&temp)) {
+        push_back(from, pop_front(&temp));
+    }
+}

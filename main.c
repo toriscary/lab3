@@ -1,46 +1,168 @@
 #include <stdio.h>
+#include <string.h>
+#include <limits.h>
 #include "deque.h"
 #include "sort.h"
+#include "input.h"
 
-int main() {
-    deque d;
-    deque b;
-    deque h;
+int main(int argc, char *argv[]) {
 
-    init(&d);
-    init(&b);
-    init(&h);
+    if (argc != 1) {
+        if (argc != 3 || strcmp(argv[1], "--file") != 0) {
+            printf("правильный запуск: ./lab3 --file имя_файла\n");
+            return 1;
+        }
 
-    push_back(&d, 5);
-    push_back(&d, 2);
-    push_back(&d, 8);
-    push_back(&d, 1);
-    push_back(&d, -3);
-    push_back(&d, 5);
-    push_back(&d, 0);
+        FILE *file = fopen(argv[2], "r");
 
-    bubble(&d, &b);
-    heap(&d, &h);
+        if (file == NULL) {
+            printf("не удалось открыть файл\n");
+            return 1;
+        }
 
-    printf("Original: ");
+        deque original;
+        deque sorted;
 
-    while (!empty(&d)) {
-        printf("%d ", pop_front(&d));
+        init(&original);
+        init(&sorted);
+
+        if (read_row(file, &original) != 1 ||
+            read_row(file, &sorted) != 1) {
+
+            printf("некорректное содержимое файла\n");
+
+            clear(&original);
+            clear(&sorted);
+
+            fclose(file);
+
+            return 1;
+        }
+
+        fclose(file);
+
+        printf("исходный ряд: ");
+
+        while (!empty(&original)) {
+            printf("%d ", pop_front(&original));
+        }
+
+        printf("\nотсортированный ряд: ");
+
+        while (!empty(&sorted)) {
+            printf("%d ", pop_front(&sorted));
+        }
+
+        printf("\n");
+
+        return 0;
     }
 
-    printf("\nBubble: ");
+    int repeat = 1;
 
-    while (!empty(&b)) {
-        printf("%d ", pop_front(&b));
+    while (repeat == 1) {
+        deque d;
+        deque b;
+        deque h;
+        deque temp;
+
+        init(&d);
+        init(&b);
+        init(&h);
+        init(&temp);
+
+        printf("введите числа через пробел: ");
+
+        int status = read_row(stdin, &d);
+
+        if (status == -1) {
+            clear(&d);
+            break;
+        }
+
+        if (status == 0) {
+            printf("некорректный ввод, попробуйте снова\n");
+            clear(&d);
+            continue;
+        }
+
+        FILE *file = fopen("result.txt", "w");
+
+        if (file == NULL) {
+            printf("не удалось открыть файл\n");
+            clear(&d);
+            return 1;
+        }
+
+        copy(&d, &temp);
+
+        printf("исходный ряд: ");
+
+        while (!empty(&temp)) {
+            int value = pop_front(&temp);
+
+            printf("%d ", value);
+            fprintf(file, "%d ", value);
+        }
+
+        fprintf(file, "\n");
+
+        bubble(&d, &b);
+        heap(&d, &h);
+
+        printf("\nпузырьковая сортировка: ");
+
+        while (!empty(&b)) {
+            int value = pop_front(&b);
+
+            printf("%d ", value);
+            fprintf(file, "%d ", value);
+        }
+
+        fprintf(file, "\n");
+
+        if (fclose(file) != 0) {
+            printf("\nошибка записи в файл\n");
+            clear(&d);
+            clear(&h);
+            return 1;
+        }
+
+        printf("\nпирамидальная сортировка: ");
+
+        while (!empty(&h)) {
+            printf("%d ", pop_front(&h));
+        }
+
+        printf("\nрезультат сохранён в result.txt\n");
+
+        clear(&d);
+
+        while (1) {
+            printf("\nповторить работу? (1 - да, 0 - нет): ");
+
+            deque answer;
+            init(&answer);
+
+            int status = read_row(stdin, &answer);
+
+            if (status == -1) {
+                repeat = 0;
+                break;
+            }
+
+            if (status == 1 && count(&answer) == 1) {
+                repeat = pop_front(&answer);
+
+                if (repeat == 0 || repeat == 1) {
+                    break;
+                }
+            }
+
+            clear(&answer);
+            printf("введите 1 или 0\n");
+        }
     }
-
-    printf("\nHeap: ");
-
-    while (!empty(&h)) {
-        printf("%d ", pop_front(&h));
-    }
-
-    printf("\n");
 
     return 0;
 }
