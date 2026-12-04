@@ -59,7 +59,8 @@ int pop_front(deque *d) {
 
     if (d->head == NULL) {
         d->tail = NULL;
-    } else {
+    } 
+    else {
         d->head->prev = NULL;
     }
 
@@ -76,7 +77,8 @@ int pop_back(deque *d) {
 
     if (d->tail == NULL) {
         d->head = NULL;
-    } else {
+    } 
+    else {
         d->tail->next = NULL;
     }
 

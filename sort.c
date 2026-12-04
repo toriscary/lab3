@@ -17,7 +17,8 @@ void bubble(deque *from, deque *result) {
 
             if (a > b) {
                 push_back(&temp, b);
-            } else {
+            } 
+            else {
                 push_back(&temp, a);
                 a = b;
             }

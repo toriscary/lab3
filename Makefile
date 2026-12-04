@@ -1,3 +1,10 @@
+.PHONY: clean
+
+all: lab3
+
+clean:
+	rm -rf lab3 *.o 
+
 lab3: main.o deque.o sort.o input.o
 	gcc main.o deque.o sort.o input.o -o lab3
 
@@ -12,8 +19,3 @@ sort.o: sort.c sort.h deque.h
 
 input.o: input.c input.h deque.h
 	gcc -c input.c
-
-clean:
-	rm -f *.o lab3
-
-.PHONY: clean
