@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <string.h>
-#include <limits.h>
 #include "deque.h"
 #include "sort.h"
 #include "input.h"
@@ -35,7 +34,6 @@ int main(int argc, char *argv[]) {
             clear(&sorted);
 
             fclose(file);
-
             return 1;
         }
 
@@ -76,13 +74,11 @@ int main(int argc, char *argv[]) {
         int status = read_row(stdin, &d);
 
         if (status == -1) {
-            clear(&d);
             break;
         }
 
         if (status == 0) {
-            printf("ошибка\n");
-            clear(&d);
+            printf("некорректный ввод, попробуйте снова\n");
             continue;
         }
 
@@ -121,10 +117,18 @@ int main(int argc, char *argv[]) {
 
         fprintf(file, "\n");
 
-        if (fclose(file) != 0) {
-            printf("\nошибка записи в файл\n");
+        if (ferror(file)) {
+            fclose(file);
             clear(&d);
             clear(&h);
+            printf("\nошибка записи в файл\n");
+            return 1;
+        }
+
+        if (fclose(file) != 0) {
+            clear(&d);
+            clear(&h);
+            printf("\nошибка закрытия файла\n");
             return 1;
         }
 
@@ -144,7 +148,7 @@ int main(int argc, char *argv[]) {
             deque answer;
             init(&answer);
 
-            int status = read_row(stdin, &answer);
+            status = read_row(stdin, &answer);
 
             if (status == -1) {
                 repeat = 0;

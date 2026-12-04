@@ -1,2 +1,7 @@
 для красивых коммитов 
 git log --oneline --date=format:'%Y-%m-%d %H:%M' --pretty='%h %ad %s'
+
+
+input .c 
+c = fgetc(file);
+c == '\t' че за t 

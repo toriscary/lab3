@@ -1,20 +1,23 @@
 #include <limits.h>
+#include <stdlib.h>
 #include "input.h"
 
 int read_row(FILE *file, deque *d) {
     int c = fgetc(file);
 
     while (c != '\n' && c != EOF) {
-        if (c == ' ' || c == '\t') {
+        if (c == ' ') {
             c = fgetc(file);
             continue;
         }
 
         int sign = 1;
         int value = 0;
+        int limit = -INT_MAX;
 
         if (c == '-') {
             sign = -1;
+            limit = INT_MIN;
             c = fgetc(file);
         } else if (c == '+') {
             c = fgetc(file);
@@ -22,7 +25,7 @@ int read_row(FILE *file, deque *d) {
 
         if (c < '0' || c > '9') {
             while (c != '\n' && c != EOF) {
-            c = fgetc(file);
+                c = fgetc(file);
             }
 
             clear(d);
@@ -30,11 +33,14 @@ int read_row(FILE *file, deque *d) {
         }
 
         while (c >= '0' && c <= '9') {
-            int digit = c - '0';
+            char str[2];
 
-            if (value < (INT_MIN + digit) / 10 ||
-                (sign == 1 &&
-                 value < (-INT_MAX + digit) / 10)) {
+            str[0] = c;
+            str[1] = '\0';
+
+            int digit = atoi(str);
+
+            if (value < (limit + digit) / 10) {
                 break;
             }
 
@@ -42,8 +48,7 @@ int read_row(FILE *file, deque *d) {
             c = fgetc(file);
         }
 
-        if (c != ' ' && c != '\t' &&
-            c != '\n' && c != EOF) {
+        if (c != ' ' && c != '\n' && c != EOF) {
             break;
         }
 
