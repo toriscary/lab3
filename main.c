@@ -3,12 +3,77 @@
 #include "deque.h"
 #include "sort.h"
 #include "input.h"
+#include "test.h"
 
 int main(int argc, char *argv[]) {
+    if (argc == 2 && strcmp(argv[1], "--test") == 0) {
+    FILE *file = fopen("times.csv", "w");
+
+    if (file == NULL) {
+        printf("не удалось открыть times.csv\n");
+        return 1;
+    }
+
+    fprintf(file, "n,bubble,heap\n");
+
+    for (int n = 100; n <= 700; n += 100) {
+        char filename[32];
+
+        snprintf(filename, sizeof(filename),
+                 "tests/%d.txt", n);
+
+        FILE *data = fopen(filename, "r");
+
+        if (data == NULL) {
+            printf("не удалось открыть %s\n", filename);
+            fclose(file);
+            return 1;
+        }
+
+        deque d;
+        init(&d);
+
+        int status = read_row(data, &d);
+
+        fclose(data);
+
+        if (status != 1) {
+            printf("некорректные данные в %s\n", filename);
+            clear(&d);
+            fclose(file);
+            return 1;
+        }
+
+        int n_real = count(&d);
+
+        float b = bubble_time(&d);
+        float h = heap_time(&d);
+
+        fprintf(file, "%d,%.9f,%.9f\n", n_real, b, h);
+
+        printf("количество элементов: %d\n", n_real);
+        printf("пузырьковая: %.9f с\n", b);
+        printf("пирамидальная: %.9f с\n\n", h);
+
+        clear(&d);
+    }
+
+    if (fclose(file) != 0) {
+        printf("ошибка записи в файл\n");
+        return 1;
+    }
+
+    printf("результаты сохранены в times.csv\n");
+
+    return 0;
+}
 
     if (argc != 1) {
         if (argc != 3 || strcmp(argv[1], "--file") != 0) {
-            printf("правильный запуск: ./lab3 --file имя_файла\n");
+            printf("варианты запуска:\n");
+            printf("./lab3\n");
+            printf("./lab3 --file имя_файла\n");
+            printf("./lab3 --test\n");
             return 1;
         }
 
