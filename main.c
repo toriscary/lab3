@@ -81,7 +81,7 @@ int main(int argc, char *argv[]) {
         }
 
         if (status == 0) {
-            printf("некорректный ввод, попробуйте снова\n");
+            printf("ошибка\n");
             clear(&d);
             continue;
         }
