@@ -19,7 +19,8 @@ int read_row(FILE *file, deque *d) {
             sign = -1;
             limit = INT_MIN;
             c = fgetc(file);
-        } else if (c == '+') {
+        } 
+        else if (c == '+') {
             c = fgetc(file);
         }
 
